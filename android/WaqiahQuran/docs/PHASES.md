@@ -3,8 +3,8 @@
 | Phase | Scope | Status |
 |---|---|---|
 | 1 | Gradle/Kotlin DSL setup, version catalog, wrapper, manifest, Hilt, Room + migrations scaffold, DataStore, verified content import, theme (light/dark/system, Persian RTL), navigation for all 14 screens, Home, Reader (select, bookmark, copy, share, reading history, font size, script, translations), Bookmarks, Settings (all preferences), Surah Info (metadata facts), About, Contact, Other apps, Share app, Media3 service foundation, tests | **Written, not compiled** |
-| 2 | Audio player: controller, streaming, reciter switch, play/pause/prev/next verse, speed 1.0–2.0 with step, verse/range/surah/unlimited repeat with pause, timestamp highlighting + auto-scroll in reader, offline downloads (WorkManager), interruption recovery | Planned |
-| 3 | Memorization: verse/range repetition counts, hide/reveal text, pauses, progress tracking, daily goals (Room migration v1→v2) | Planned |
+| 2 | Audio player: controller, streaming, reciter switch, play/pause/prev/next verse, speed 1.0–2.0 with step, verse/range/surah/unlimited repeat with pause, timestamp highlighting + auto-scroll in reader, offline downloads (WorkManager), interruption recovery | Code present; requires build/device validation |
+| 3 | Memorization: verse/range repetition counts, hide/reveal text, pauses, progress tracking, daily goals (Room migration v1→v2) | Code present; requires build/device validation |
 | 4 | Tafsir (verified Persian/English sources with attribution, expandable sections, audio tafsir sync) + Search (Arabic with diacritic-insensitive matching, translations, tafsir) | Planned |
 | 5 | Surah introduction, historical/thematic info and virtues — sourced, verified vs disputed narrations clearly separated; notes UI; notification preferences wiring | Planned |
 | 6 | Polish: accessibility audit, baseline profile, more UI tests, release config | Planned |

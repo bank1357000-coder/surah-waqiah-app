@@ -12,3 +12,6 @@
 *.aab
 *.keystore
 *.jks
+
+# Kotlin compiler cache (generated locally)
+.kotlin/

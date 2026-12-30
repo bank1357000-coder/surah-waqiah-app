@@ -1,5 +1,6 @@
 import re, os, glob, collections
-root = '/app/android/WaqiahQuran/app/src'
+from pathlib import Path
+root = str(Path(__file__).resolve().parents[2] / 'android/WaqiahQuran/app/src')
 files = glob.glob(root + '/**/*.kt', recursive=True)
 decl = collections.defaultdict(set)  # package -> names
 info = {}

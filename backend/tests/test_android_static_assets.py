@@ -3,10 +3,12 @@ import glob
 import json
 import re
 import xml.dom.minidom
+from pathlib import Path
 
 import pytest
 
-ROOT = "/app/android/WaqiahQuran/app/src/main"
+SOURCE_ROOT = Path(__file__).resolve().parents[2] / "android/WaqiahQuran/app/src"
+ROOT = SOURCE_ROOT / "main"
 
 
 # XML resources + manifest must parse
@@ -46,7 +48,7 @@ def test_string_resources():
         text = "".join(c.toxml() for c in s.childNodes)
         assert not re.search(r"(?<!\\)'", text) or text.startswith('"'), s.getAttribute("name")
     refs = set()
-    for f in glob.glob("/app/android/WaqiahQuran/app/src/**/*.kt", recursive=True):
+    for f in glob.glob(f"{SOURCE_ROOT}/**/*.kt", recursive=True):
         refs |= set(re.findall(r"R\.string\.(\w+)", open(f, encoding="utf-8").read()))
     assert refs - names == set()
 

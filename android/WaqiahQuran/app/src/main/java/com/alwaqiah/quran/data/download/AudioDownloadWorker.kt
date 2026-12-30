@@ -16,7 +16,9 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
-import kotlin.coroutines.coroutineContext
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import kotlinx.coroutines.currentCoroutineContext
 
 /**
  * Downloads one reciter's full-surah MP3 with HTTP Range resume.
@@ -44,8 +46,8 @@ class AudioDownloadWorker @AssistedInject constructor(
                 part.delete()
                 return@withContext Result.failure()
             }
-            if (target.exists()) target.delete()
-            if (!part.renameTo(target)) throw IOException("Could not finalise download")
+            // Replace only after validation, without deleting a previous usable download first.
+            Files.move(part.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
             reciterDao.setLocalFile(reciterId, target.absolutePath)
             Result.success()
         } catch (e: CancellationException) {
@@ -61,17 +63,27 @@ class AudioDownloadWorker @AssistedInject constructor(
         val connection = (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 15_000
             readTimeout = 20_000
+            setRequestProperty("Accept-Encoding", "identity")
             if (existing > 0) setRequestProperty("Range", "bytes=$existing-")
         }
         try {
             val code = connection.responseCode
-            if (code == HTTP_RANGE_NOT_SATISFIABLE && existing > 0) return existing // already complete
+            if (code == HTTP_RANGE_NOT_SATISFIABLE && existing > 0) {
+                val confirmedSize = DownloadRange.unsatisfiedSize(connection.getHeaderField("Content-Range"))
+                if (confirmedSize == existing) return existing
+                // A stale or oversized partial cannot be considered a finished file.
+                part.delete()
+                throw IOException("Server rejected stale download range")
+            }
             if (code != HttpURLConnection.HTTP_OK && code != HttpURLConnection.HTTP_PARTIAL) {
                 throw IOException("HTTP $code")
             }
             val append = code == HttpURLConnection.HTTP_PARTIAL
             val remaining = connection.contentLengthLong
-            val total = if (remaining < 0) -1L else if (append) existing + remaining else remaining
+            val total = if (append) {
+                DownloadRange.completeResponseSize(connection.getHeaderField("Content-Range"), existing, remaining)
+                    ?: throw IOException("Invalid or incomplete Content-Range")
+            } else remaining
             var written = if (append) existing else 0L
             var lastReported = 0L
 
@@ -79,7 +91,7 @@ class AudioDownloadWorker @AssistedInject constructor(
                 FileOutputStream(part, append).use { output ->
                     val buffer = ByteArray(BUFFER_SIZE)
                     while (true) {
-                        coroutineContext.ensureActive()
+                        currentCoroutineContext().ensureActive()
                         val read = input.read(buffer)
                         if (read < 0) break
                         output.write(buffer, 0, read)

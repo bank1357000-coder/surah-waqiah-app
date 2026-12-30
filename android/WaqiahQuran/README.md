@@ -3,9 +3,7 @@
 A native **Kotlin + Jetpack Compose** Android Studio project dedicated to Surah Al-Waqiah (Surah 56, 96 verses).
 Persian-only, right-to-left interface.
 
-> ⚠️ **Transparency notice.** This project was hand-written in an environment with **no Android SDK, Gradle, JDK or
-> Kotlin compiler**. **Nothing has been compiled, run, or tested.** Expect to fix some compilation errors in Android
-> Studio (with Cursor AI). All tests listed below are **NOT EXECUTED**.
+This is an early development snapshot, not a production release. The repository originally lacked a usable wrapper JAR and an Android build had not been verified. See the repository's CI results and engineering report for actual executed checks; do not infer device or audio testing from a passing build.
 
 ## Android Studio root
 
@@ -21,6 +19,7 @@ Open **this folder** (`WaqiahQuran/`, the one containing `settings.gradle.kts`) 
 | Kotlin | 2.1.0 (Compose compiler plugin 2.1.0) |
 | KSP | 2.1.0-1.0.29 |
 | compileSdk / targetSdk / minSdk | 35 / 35 / 26 |
+| Android SDK Build-Tools | 34.0.0 (AGP default, install alongside API 35) |
 | Android Studio | Ladybug (2024.2.1) or newer |
 
 Libraries (see `gradle/libs.versions.toml`): Compose BOM 2024.12.01 (Material 3), Navigation Compose 2.8.5
@@ -64,11 +63,9 @@ See `docs/ARCHITECTURE.md` for data flow and `docs/CONTENT_SOURCES.md` for conte
 
 ## Phase status
 
-See `docs/PHASES.md`. **Phase 1 (this delivery)** = project, Gradle, architecture, Room + DataStore, verified content
-import, theme, navigation for every screen, Home, Reader (read / select / bookmark / copy / share / history),
-Bookmarks, Settings, Surah Info (facts from metadata), About, Contact, Other apps, Share app, Media3 service foundation.
+See `docs/PHASES.md`. Phase 1 reader/settings/bookmark code is present, together with Phase 2 player/download code and Phase 3 memorization code. These are implementation status, not proof of successful runtime behavior.
 
-## Tests (all NOT EXECUTED)
+## Tests (run locally or in CI; verify actual results)
 
 | Test | Type | What it checks |
 |---|---|---|
@@ -83,7 +80,7 @@ The bundled JSON was validated with Python in the authoring environment (96 vers
 
 ## Known issues / to verify locally
 
-- Not compiled: imports, opt-in annotations and API signatures may need small fixes.
+- Full native build, device QA and v1 historical migration schema remain to be verified; see actual CI/build logs.
 - `material-icons-extended` is large; R8 shrinks it in release builds.
 - The KFGQPC font is used under the King Fahd Complex terms (free use, no modification) — confirm before publishing.
 - `contact_email` in `strings.xml` is a placeholder (`support@example.com`) — replace it.
